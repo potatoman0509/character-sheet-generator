@@ -1,6 +1,6 @@
 import { CHARACTER_CATEGORIES, GENRE_OPTIONS } from './data.js';
 
-const STORAGE_KEY = 'dads_character_sheet_mock_v1';
+const STORAGE_KEY = 'dads_character_sheet_mock_v2';
 
 // Flat lookup of all fields
 const ALL_FIELDS = CHARACTER_CATEGORIES.flatMap((cat) =>
@@ -295,7 +295,7 @@ function unlockAllFields() {
   }
   saveState();
   updateStatsAndPreview();
-  showToast('固定をすべて解除しました', '全40項目がランダム生成の対象になりました。', 'info-1');
+  showToast('固定をすべて解除しました', `全${ALL_FIELDS.length}項目がランダム生成の対象になりました。`, 'info-1');
 }
 
 function clearAllFields() {
