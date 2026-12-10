@@ -1,0 +1,10 @@
+{
+  "name": "character-sheet-generator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Character sheet random generator mock (DADS compliant, Cloudflare Pages ready)",
+  "scripts": {
+    "dev": "npx -y wrangler pages dev public --port 8788",
+    "deploy": "npx -y wrangler pages deploy public --project-name character-sheet-generator"
+  }
+}
