@@ -1,6 +1,6 @@
-import { CHARACTER_CATEGORIES, GENRE_OPTIONS } from './data.js';
+import { CHARACTER_CATEGORIES, GENRE_OPTIONS, createBodyContext } from './data.js';
 
-const STORAGE_KEY = 'dads_character_sheet_mock_v2';
+const STORAGE_KEY = 'dads_character_sheet_mock_v3';
 
 // Flat lookup of all fields
 const ALL_FIELDS = CHARACTER_CATEGORIES.flatMap((cat) =>
@@ -145,11 +145,13 @@ function updateStatsAndPreview() {
 
   const targetCount = totalCount - lockedCount;
 
+  const elHeaderBadge = document.getElementById('header-total-badge');
   const elTotal = document.getElementById('stat-total');
   const elFilled = document.getElementById('stat-filled');
   const elLocked = document.getElementById('stat-locked');
   const elTarget = document.getElementById('stat-target');
 
+  if (elHeaderBadge) elHeaderBadge.textContent = `全${totalCount}項目対応`;
   if (elTotal) elTotal.textContent = `${totalCount}項目`;
   if (elFilled) elFilled.textContent = `${filledCount} / ${totalCount}`;
   if (elLocked) elLocked.textContent = `${lockedCount}項目`;
@@ -215,13 +217,17 @@ function updateFieldUI(fieldId, pulse = false) {
 function generateAllUnlocked() {
   let updated = 0;
   let skipped = 0;
+  const bodyCtx = createBodyContext({
+    height: state.locked.height ? state.values.height : '',
+    weight: state.locked.weight ? state.values.weight : ''
+  });
 
   for (const field of ALL_FIELDS) {
     if (state.locked[field.id]) {
       skipped++;
       continue;
     }
-    state.values[field.id] = field.generate(state.genre);
+    state.values[field.id] = field.generate(state.genre, bodyCtx);
     updateFieldUI(field.id, true);
     updated++;
   }
@@ -246,12 +252,17 @@ function generateCategoryUnlocked(categoryId) {
 
   let updated = 0;
   let skipped = 0;
+  const bodyCtx = createBodyContext({
+    height: state.values.height || '',
+    weight: state.values.weight || ''
+  });
+
   for (const field of cat.fields) {
     if (state.locked[field.id]) {
       skipped++;
       continue;
     }
-    state.values[field.id] = field.generate(state.genre);
+    state.values[field.id] = field.generate(state.genre, bodyCtx);
     updateFieldUI(field.id, true);
     updated++;
   }
@@ -274,8 +285,13 @@ function rerollSingleField(fieldId) {
   const field = ALL_FIELDS.find((f) => f.id === fieldId);
   if (!field) return;
 
+  const bodyCtx = createBodyContext({
+    height: fieldId === 'height' ? '' : (state.values.height || ''),
+    weight: fieldId === 'weight' ? '' : (state.values.weight || '')
+  });
+
   state.locked[fieldId] = false;
-  state.values[fieldId] = field.generate(state.genre);
+  state.values[fieldId] = field.generate(state.genre, bodyCtx);
   updateFieldUI(fieldId, true);
   saveState();
   updateStatsAndPreview();

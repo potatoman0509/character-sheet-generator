@@ -1,5 +1,5 @@
 /**
- * キャラクターシート 58項目定義 & ランダム生成データ
+ * キャラクターシート 全105項目定義 & ランダム生成データ
  * ジャンル: all（すべて）, fantasy（ファンタジー）, modern（現代・日常）, scifi（SF・サイバーパンク）
  */
 
@@ -9,6 +9,11 @@ function pick(list) {
 
 function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randFloat(min, max, decimals = 1) {
+  const val = Math.random() * (max - min) + min;
+  return Number(val.toFixed(decimals));
 }
 
 function rollDice(count, sides) {
@@ -30,6 +35,106 @@ function byGenre(genre, map) {
     ...(map.common || [])
   ];
   return pick(merged);
+}
+
+/**
+ * 身長・体型ベースで矛盾のないリアルな身体サイズ一式を算出するコンテキスト生成器
+ */
+export function createBodyContext(existingValues = {}) {
+  const parsedHeight = parseFloat(String(existingValues.height || '').replace(/[^0-9.]/g, ''));
+  const height = Number.isFinite(parsedHeight) && parsedHeight >= 120 && parsedHeight <= 230
+    ? parsedHeight
+    : randInt(150, 188);
+
+  const bmi = randFloat(17.5, 24.5, 1);
+  const parsedWeight = parseFloat(String(existingValues.weight || '').replace(/[^0-9.]/g, ''));
+  const weight = Number.isFinite(parsedWeight) && parsedWeight >= 30 && parsedWeight <= 150
+    ? parsedWeight
+    : Number(((height / 100) ** 2 * bmi).toFixed(1));
+
+  const actualBmi = Number((weight / ((height / 100) ** 2)).toFixed(1));
+  const bodyFat = randFloat(11.0, 26.5, 1);
+
+  const scale = height / 168;
+  const underBust = Number((randFloat(66, 82, 1) * Math.pow(scale, 0.45)).toFixed(1));
+  const cupDiff = randFloat(6.0, 22.0, 1);
+  const topBust = Number((underBust + cupDiff).toFixed(1));
+
+  const cupTable = [
+    { min: 0, label: 'AAカップ' },
+    { min: 9.0, label: 'Aカップ' },
+    { min: 11.5, label: 'Bカップ' },
+    { min: 14.0, label: 'Cカップ' },
+    { min: 16.5, label: 'Dカップ' },
+    { min: 19.0, label: 'Eカップ' },
+    { min: 21.5, label: 'Fカップ' }
+  ];
+  let cupLabel = 'AAカップ';
+  for (const row of cupTable) {
+    if (cupDiff >= row.min) cupLabel = row.label;
+  }
+
+  const waist = Number((randFloat(56, 76, 1) * Math.pow(scale, 0.5)).toFixed(1));
+  const hip = Number((waist + randFloat(18, 28, 1)).toFixed(1));
+
+  const headCirc = Number((randFloat(54.0, 58.5, 1) * Math.pow(scale, 0.3)).toFixed(1));
+  const neckCirc = Number((randFloat(30.5, 38.0, 1) * Math.pow(scale, 0.4)).toFixed(1));
+  const shoulder = Number((height * randFloat(0.225, 0.255, 3)).toFixed(1));
+  const inseam = Number((height * randFloat(0.445, 0.485, 3)).toFixed(1));
+  const reach = Number((height + randFloat(-3.0, 5.0, 1)).toFixed(1));
+  const armLength = Number((height * randFloat(0.32, 0.355, 3)).toFixed(1));
+  const upperArm = Number((randFloat(22.0, 31.0, 1) * Math.pow(scale, 0.4)).toFixed(1));
+  const forearm = Number((upperArm * randFloat(0.80, 0.88, 2)).toFixed(1));
+  const wrist = Number((randFloat(13.5, 17.5, 1) * Math.pow(scale, 0.35)).toFixed(1));
+
+  const palmLength = Number((height * randFloat(0.102, 0.112, 3)).toFixed(1));
+  const palmWidth = Number((palmLength * randFloat(0.44, 0.49, 2)).toFixed(1));
+
+  const middleFinger = Number((palmLength * randFloat(0.41, 0.45, 2)).toFixed(1));
+  const indexFinger = Number((middleFinger * randFloat(0.89, 0.94, 2)).toFixed(1));
+  const ringFinger = Number((middleFinger * randFloat(0.91, 0.96, 2)).toFixed(1));
+  const pinkyFinger = Number((middleFinger * randFloat(0.72, 0.78, 2)).toFixed(1));
+  const thumbFinger = Number((middleFinger * randFloat(0.74, 0.82, 2)).toFixed(1));
+
+  const thigh = Number((randFloat(45.0, 57.0, 1) * Math.pow(scale, 0.4)).toFixed(1));
+  const calf = Number((thigh * randFloat(0.64, 0.72, 2)).toFixed(1));
+
+  const footSize = Number((Math.round((height * randFloat(0.140, 0.152, 3)) * 2) / 2).toFixed(1));
+  const footWidth = Number((footSize * randFloat(0.38, 0.42, 2)).toFixed(1));
+  const headRatio = randFloat(6.5, 8.2, 1);
+
+  return {
+    height: `${height}cm`,
+    weight: `${weight}kg`,
+    threeSizes: `B${Math.round(topBust)} / W${Math.round(waist)} / H${Math.round(hip)}`,
+    headCirc: `${headCirc}cm`,
+    neckCirc: `${neckCirc}cm`,
+    shoulder: `${shoulder}cm`,
+    topBust: `${topBust}cm`,
+    underBust: `${underBust}cm`,
+    bustCup: cupLabel,
+    waist: `${waist}cm`,
+    hip: `${hip}cm`,
+    inseam: `${inseam}cm`,
+    reach: `${reach}cm`,
+    armLength: `${armLength}cm`,
+    upperArm: `${upperArm}cm`,
+    forearm: `${forearm}cm`,
+    wrist: `${wrist}cm`,
+    palmSize: `縦${palmLength}cm × 横${palmWidth}cm`,
+    fingerThumb: `${thumbFinger}cm`,
+    fingerIndex: `${indexFinger}cm`,
+    fingerMiddle: `${middleFinger}cm`,
+    fingerRing: `${ringFinger}cm`,
+    fingerPinky: `${pinkyFinger}cm`,
+    thigh: `${thigh}cm`,
+    calf: `${calf}cm`,
+    footSize: `${footSize}cm`,
+    footWidth: `${footWidth}cm（${pick(['D', 'E', '2E', '3E'])}）`,
+    headRatio: `${headRatio}頭身`,
+    bmi: `${actualBmi}`,
+    bodyFat: `${bodyFat}%`
+  };
 }
 
 const NAME_PARTS = {
@@ -76,7 +181,7 @@ function generateName(genre) {
   return `${pick(parts.first)}${pick(parts.last)}`;
 }
 
-function generateRealAge(genre) {
+function generateAge(genre) {
   const g = genre === 'all' ? pick(['fantasy', 'modern', 'scifi']) : genre;
   if (g === 'fantasy' && Math.random() < 0.25) {
     return `${randInt(120, 480)}歳`;
@@ -125,18 +230,11 @@ export const CHARACTER_CATEGORIES = [
         })
       },
       {
-        id: 'gender',
-        label: '性別',
-        type: 'text',
-        placeholder: '例：女性 / 男性 / ノンバイナリー / 不詳',
-        generate: () => pick(['女性', '男性', '中性的（不詳）', 'ノンバイナリー', '無性（人工知性/精霊）', '女性（男装傾向）', '男性（女装傾向）'])
-      },
-      {
-        id: 'real_age',
-        label: '実年齢',
+        id: 'age',
+        label: '年齢',
         type: 'text',
         placeholder: '例：24歳',
-        generate: (g) => generateRealAge(g)
+        generate: (g) => generateAge(g)
       },
       {
         id: 'apparent_age',
@@ -144,6 +242,13 @@ export const CHARACTER_CATEGORIES = [
         type: 'text',
         placeholder: '例：20代前半',
         generate: () => pick(['10代半ば', '10代後半', '20代前半', '20代後半', '30代前半', '30代後半', '40代前後', '年齢不詳'])
+      },
+      {
+        id: 'gender',
+        label: '性別',
+        type: 'text',
+        placeholder: '例：女性 / 男性 / ノンバイナリー / 不詳',
+        generate: () => pick(['女性', '男性', '中性的（不詳）', 'ノンバイナリー', '無性（人工知性/精霊）', '女性（男装傾向）', '男性（女装傾向）'])
       },
       {
         id: 'race',
@@ -168,48 +273,6 @@ export const CHARACTER_CATEGORIES = [
         })
       },
       {
-        id: 'height',
-        label: '身長',
-        type: 'text',
-        placeholder: '例：172cm',
-        generate: () => `${randInt(146, 194)}cm`
-      },
-      {
-        id: 'build',
-        label: '体格',
-        type: 'text',
-        placeholder: '例：引き締まったアスリート体型',
-        generate: () => pick(['細身で華奢', '標準的', '引き締まったアスリート体型', '小柄だが筋肉質', 'スラッとした長身モデル体型', 'がっしりした大柄', '柔らかく丸みのある体型'])
-      },
-      {
-        id: 'blood_type',
-        label: '血液型',
-        type: 'text',
-        placeholder: '例：O型',
-        generate: () => pick(['A型', 'B型', 'O型', 'AB型', '特殊型（Rh-）', '不明'])
-      },
-      {
-        id: 'constitution',
-        label: '体質',
-        type: 'text',
-        placeholder: '例：夜行性 / 極度の寒がり',
-        generate: () => pick(['夜行性', '極度の寒がり', '暑さに強い', 'カフェインが効きすぎやすい', '傷の治りが早い', '低血圧で朝が弱い', '風邪を引きにくい頑丈体質', '嗅覚が非常に鋭い'])
-      },
-      {
-        id: 'birthday',
-        label: '誕生日',
-        type: 'text',
-        placeholder: '例：10月14日',
-        generate: () => generateBirthday()
-      },
-      {
-        id: 'zodiac',
-        label: '星座',
-        type: 'text',
-        placeholder: '例：天秤座',
-        generate: () => pick(['牡羊座', '牡牛座', '双子座', '蟹座', '獅子座', '乙女座', '天秤座', '蠍座', '射手座', '山羊座', '水瓶座', '魚座'])
-      },
-      {
         id: 'hometown',
         label: '出身地',
         type: 'text',
@@ -230,13 +293,327 @@ export const CHARACTER_CATEGORIES = [
           modern: ['都心の古い雑居ビルの一室', '大学近くのワンルーム', '海が見えるシェアハウス', '古書店兼自宅', 'カフェの常連席が実質オフィス'],
           scifi: ['第7セクターの隠れ家ラボ', '小型輸送船の船内居住区', '軌道ステーションの居住ポッド', '廃データセンター跡の拠点']
         })
+      },
+      {
+        id: 'birthday',
+        label: '誕生日',
+        type: 'text',
+        placeholder: '例：10月14日',
+        generate: () => generateBirthday()
+      },
+      {
+        id: 'zodiac',
+        label: '星座',
+        type: 'text',
+        placeholder: '例：天秤座',
+        generate: () => pick(['牡羊座', '牡牛座', '双子座', '蟹座', '獅子座', '乙女座', '天秤座', '蠍座', '射手座', '山羊座', '水瓶座', '魚座'])
+      },
+      {
+        id: 'blood_type',
+        label: '血液型',
+        type: 'text',
+        placeholder: '例：O型',
+        generate: () => pick(['A型', 'B型', 'O型', 'AB型', '特殊型（Rh-）', '不明'])
+      },
+      {
+        id: 'constitution',
+        label: '体質',
+        type: 'text',
+        placeholder: '例：夜行性 / 極度の寒がり',
+        generate: () => pick(['夜行性', '極度の寒がり', '暑さに強い', 'カフェインが効きすぎやすい', '傷の治りが早い', '低血圧で朝が弱い', '風邪を引きにくい頑丈体質', '嗅覚が非常に鋭い'])
+      },
+      {
+        id: 'height',
+        label: '身長',
+        type: 'text',
+        placeholder: '例：168cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).height
+      },
+      {
+        id: 'weight',
+        label: '体重',
+        type: 'text',
+        placeholder: '例：54.5kg',
+        generate: (_g, ctx) => (ctx || createBodyContext()).weight
+      },
+      {
+        id: 'three_sizes',
+        label: 'スリーサイズ（B/W/H）',
+        type: 'text',
+        placeholder: '例：B86 / W60 / H88',
+        generate: (_g, ctx) => (ctx || createBodyContext()).threeSizes
+      },
+      {
+        id: 'dominant_hand',
+        label: '利き手',
+        type: 'text',
+        placeholder: '例：右利き / 左利き / 両利き',
+        generate: () => pick(['右利き', '右利き', '右利き', '左利き', '両利き', 'クロスドミナンス（書くのは右、道具は左）'])
+      }
+    ]
+  },
+  {
+    id: 'body_size',
+    title: '2. 身体サイズ',
+    fields: [
+      {
+        id: 'head_circumference',
+        label: '頭囲',
+        type: 'text',
+        placeholder: '例：56.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).headCirc
+      },
+      {
+        id: 'neck_circumference',
+        label: '首周り',
+        type: 'text',
+        placeholder: '例：33.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).neckCirc
+      },
+      {
+        id: 'shoulder_width',
+        label: '肩幅',
+        type: 'text',
+        placeholder: '例：41.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).shoulder
+      },
+      {
+        id: 'top_bust',
+        label: 'トップバスト',
+        type: 'text',
+        placeholder: '例：86.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).topBust
+      },
+      {
+        id: 'under_bust',
+        label: 'アンダーバスト',
+        type: 'text',
+        placeholder: '例：70.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).underBust
+      },
+      {
+        id: 'bust_cup',
+        label: 'バストカップ',
+        type: 'text',
+        placeholder: '例：Cカップ',
+        generate: (_g, ctx) => (ctx || createBodyContext()).bustCup
+      },
+      {
+        id: 'waist',
+        label: 'ウエスト',
+        type: 'text',
+        placeholder: '例：60.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).waist
+      },
+      {
+        id: 'hip',
+        label: 'ヒップ',
+        type: 'text',
+        placeholder: '例：88.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).hip
+      },
+      {
+        id: 'inseam',
+        label: '股下',
+        type: 'text',
+        placeholder: '例：78.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).inseam
+      },
+      {
+        id: 'reach',
+        label: 'リーチ',
+        type: 'text',
+        placeholder: '例：170.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).reach
+      },
+      {
+        id: 'arm_length',
+        label: '腕長',
+        type: 'text',
+        placeholder: '例：56.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).armLength
+      },
+      {
+        id: 'upper_arm',
+        label: '上腕囲',
+        type: 'text',
+        placeholder: '例：25.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).upperArm
+      },
+      {
+        id: 'forearm',
+        label: '前腕囲',
+        type: 'text',
+        placeholder: '例：21.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).forearm
+      },
+      {
+        id: 'wrist',
+        label: '手首周り',
+        type: 'text',
+        placeholder: '例：15.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).wrist
+      },
+      {
+        id: 'palm_size',
+        label: '手のひらサイズ',
+        type: 'text',
+        placeholder: '例：縦17.5cm × 横8.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).palmSize
+      },
+      {
+        id: 'finger_thumb',
+        label: '親指の長さ',
+        type: 'text',
+        placeholder: '例：6.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).fingerThumb
+      },
+      {
+        id: 'finger_index',
+        label: '人差し指の長さ',
+        type: 'text',
+        placeholder: '例：7.0cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).fingerIndex
+      },
+      {
+        id: 'finger_middle',
+        label: '中指の長さ',
+        type: 'text',
+        placeholder: '例：7.6cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).fingerMiddle
+      },
+      {
+        id: 'finger_ring',
+        label: '薬指の長さ',
+        type: 'text',
+        placeholder: '例：7.1cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).fingerRing
+      },
+      {
+        id: 'finger_pinky',
+        label: '小指の長さ',
+        type: 'text',
+        placeholder: '例：5.7cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).fingerPinky
+      },
+      {
+        id: 'thigh',
+        label: '太ももの太さ',
+        type: 'text',
+        placeholder: '例：49.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).thigh
+      },
+      {
+        id: 'calf',
+        label: 'ふくらはぎの太さ',
+        type: 'text',
+        placeholder: '例：33.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).calf
+      },
+      {
+        id: 'foot_size',
+        label: '足のサイズ',
+        type: 'text',
+        placeholder: '例：24.5cm',
+        generate: (_g, ctx) => (ctx || createBodyContext()).footSize
+      },
+      {
+        id: 'foot_width',
+        label: '足幅',
+        type: 'text',
+        placeholder: '例：9.6cm（E）',
+        generate: (_g, ctx) => (ctx || createBodyContext()).footWidth
+      },
+      {
+        id: 'head_ratio',
+        label: '頭身比',
+        type: 'text',
+        placeholder: '例：7.2頭身',
+        generate: (_g, ctx) => (ctx || createBodyContext()).headRatio
+      },
+      {
+        id: 'bmi',
+        label: 'BMI',
+        type: 'text',
+        placeholder: '例：19.8',
+        generate: (_g, ctx) => (ctx || createBodyContext()).bmi
+      },
+      {
+        id: 'body_fat',
+        label: '体脂肪率',
+        type: 'text',
+        placeholder: '例：18.5%',
+        generate: (_g, ctx) => (ctx || createBodyContext()).bodyFat
       }
     ]
   },
   {
     id: 'appearance',
-    title: '2. 外見',
+    title: '3. 容姿の特徴',
     fields: [
+      {
+        id: 'build',
+        label: '体格',
+        type: 'text',
+        placeholder: '例：引き締まったアスリート体型',
+        generate: () => pick(['細身で華奢', '標準的', '引き締まったアスリート体型', '小柄だが筋肉質', 'スラッとした長身モデル体型', 'がっしりした大柄', '柔らかく丸みのある体型'])
+      },
+      {
+        id: 'skin_color',
+        label: '肌の色',
+        type: 'text',
+        placeholder: '例：透き通るような色白',
+        generate: () => pick(['透き通るような色白', '健康的な標準肌', '日焼けした小麦肌', 'やや青白いインドア肌', '褐色の引き締まった肌'])
+      },
+      {
+        id: 'skin_texture',
+        label: '肌質',
+        type: 'text',
+        placeholder: '例：きめ細かくしっとり / さらっとしたマット肌',
+        generate: () => pick(['きめ細かくしっとりした陶器肌', 'さらっとしたマット肌', 'つややかで健康的なハリ肌', '乾燥しやすく少し繊細な肌質', '日焼け跡がうっすら残る引き締まった肌'])
+      },
+      {
+        id: 'face_shape',
+        label: '輪郭',
+        type: 'text',
+        placeholder: '例：卵型 / シャープな逆三角形',
+        generate: () => pick(['整った卵型', 'シャープな逆三角形', '顎のラインがすっきりした面長', '柔らかみのある丸顔', '凛々しいベース型', 'ほっそりした小顔'])
+      },
+      {
+        id: 'eye_shape',
+        label: '目の形',
+        type: 'text',
+        placeholder: '例：鋭い切れ長 / 優しげな垂れ目',
+        generate: () => pick(['鋭い切れ長', '優しげな垂れ目', '少し眠たげなジト目', '意志の強い大きなアーモンド型', 'ミステリアスな三白眼', 'まつ毛が長い繊細な二重', '涼しげな奥二重'])
+      },
+      {
+        id: 'eye_color',
+        label: '目の色',
+        type: 'text',
+        placeholder: '例：琥珀色 / 深い蒼',
+        generate: () => pick(['琥珀色', '深い蒼', 'エメラルドグリーン', '真紅', '落ち着いた灰青', '金色', '黒曜石のような黒', 'オッドアイ（青と金）', '薄紫', 'ダークブラウン'])
+      },
+      {
+        id: 'eyebrows',
+        label: '眉の形',
+        type: 'text',
+        placeholder: '例：凛々しい直線眉 / 優しいアーチ眉',
+        generate: () => pick(['凛々しい直線眉', '優しく柔らかなアーチ眉', '細めで整えられた上がり眉', 'やや太めで意志の強そうな眉', '少し下がり気味の穏やかな困り眉', 'すっきりした並行眉'])
+      },
+      {
+        id: 'nose',
+        label: '鼻',
+        type: 'text',
+        placeholder: '例：すっと通った高い鼻筋',
+        generate: () => pick(['すっと通った高い鼻筋', '小ぶりで可愛らしい丸みのある鼻', '横顔が映える直線的な鼻梁', '控えめでバランスの良い標準的な鼻', '少しツンと上向きの鼻先'])
+      },
+      {
+        id: 'mouth',
+        label: '口元',
+        type: 'text',
+        placeholder: '例：口角が自然に上がった微笑み口',
+        generate: () => pick(['薄めで引き締まった唇', '口角が自然に上がった微笑み口', 'ふっくらと血色の良い唇', 'への字に結びがちな真面目な口元', '笑うと八重歯がちらっと見える口元', '小さく上品なアヒル口気味'])
+      },
       {
         id: 'hair_style',
         label: '髪型',
@@ -252,78 +629,73 @@ export const CHARACTER_CATEGORIES = [
         generate: () => pick(['黒髪', '銀髪', 'プラチナブロンド', '深い紺色', '栗毛', '赤褐色', 'アッシュグレー', '白髪（インナーカラー青）', '翡翠色', 'ダークブラウン'])
       },
       {
-        id: 'eye_color',
-        label: '瞳の色',
+        id: 'ears',
+        label: '耳',
         type: 'text',
-        placeholder: '例：琥珀色 / 深い蒼',
-        generate: () => pick(['琥珀色', '深い蒼', 'エメラルドグリーン', '真紅', '落ち着いた灰青', '金色', '黒曜石のような黒', 'オッドアイ（青と金）', '薄紫', 'ダークブラウン'])
-      },
-      {
-        id: 'eye_shape',
-        label: '目元の特徴',
-        type: 'text',
-        placeholder: '例：鋭い切れ長 / 優しげな垂れ目',
-        generate: () => pick(['鋭い切れ長', '優しげな垂れ目', '少し眠たげなジト目', '意志の強い大きな瞳', 'ミステリアスな三白眼', 'まつ毛が長い繊細な目元', '涼しげな一重'])
-      },
-      {
-        id: 'skin_color',
-        label: '肌の色',
-        type: 'text',
-        placeholder: '例：透き通るような色白',
-        generate: () => pick(['透き通るような色白', '健康的な標準肌', '日焼けした小麦肌', 'やや青白いインドア肌', '褐色の引き締まった肌'])
-      },
-      {
-        id: 'skin_feature',
-        label: '肌の特徴',
-        type: 'text',
-        placeholder: '例：頬にうっすらそばかす / 左頬に細い古傷',
-        generate: () => pick(['左目の下に泣きぼくろ', '右頬にうっすら細い古傷', '頬に小さなそばかす', '手元に細かい作業傷が多い', '特に目立った傷はなく滑らか', 'うなじに小さなアザがある'])
-      },
-      {
-        id: 'fashion',
-        label: '服装',
-        type: 'text',
-        placeholder: '例：機能的な黒のロングコート',
+        placeholder: '例：小さく丸い耳 / 尖った耳',
         generate: (g) => byGenre(g, {
-          fantasy: ['使い込まれた旅人のマントと革ベスト', '金刺繍入りの白い礼服風ジャケット', '動きやすい軽装チュニックとブーツ', 'フード付きの深緑ローブ', '装飾を削ぎ落とした実用的な軽鎧'],
-          modern: ['オーバーサイズのトレンチコートとタートルネック', '着崩したスーツにスニーカー', 'モノトーンのストリート系パーカー', 'レトロなチェック柄カーディガン', '機能性重視のアウトドアジャケット'],
-          scifi: ['発光ライン入りのテックウェアジャケット', '耐環境仕様のパイロットスーツ', 'ホログラムタグ付きロングコート', 'ミニマルな白黒のラボコート', '武装アタッチメント対応のタクティカルベスト']
+          fantasy: ['小さく丸い人間の耳', '長く尖ったエルフ耳', '少し尖り気味のハーフエルフ耳', '頭頂部の獣耳（狼）', '耳たぶが薄くすっきりした形'],
+          modern: ['小さく丸い耳', '耳たぶがやや厚めの福耳気味', '少し立ち気味の耳', '髪に隠れがちな小ぶりな耳', '左耳にピアス穴が3つ並んでいる'],
+          scifi: ['すっきりした標準的な耳', '耳裏に神経接続ポートが埋め込まれている', '小型通信インプラント内蔵の耳', '少し尖った遺伝子調整耳']
         })
       },
       {
-        id: 'accessory',
-        label: 'アクセサリー',
+        id: 'unique_body_trait',
+        label: '身体の固有特徴',
         type: 'text',
-        placeholder: '例：片耳だけの銀の羽根ピアス',
-        generate: (g) => byGenre(g, {
-          fantasy: ['ひび割れた青い魔石のペンダント', '片耳だけの銀の羽根ピアス', '古い紋章入りの指輪', '革紐のチョーカー', '真鍮のブローチ'],
-          modern: ['細フレームの丸眼鏡', '銀のリングネックレス', '左耳に並んだ3つのピアス', '年季の入ったレザーブレスレット', 'シンプルなアナログ腕時計'],
-          scifi: ['旧世代型の光学バイザー', '認識票（ドッグタグ）型メモリチップ', '義手と同色のスマートウォッチ', '発光コード入りのチョーカー']
-        })
-      },
-      {
-        id: 'belongings',
-        label: '愛用している持ち物',
-        type: 'text',
-        placeholder: '例：止まったままの懐中時計',
-        generate: (g) => byGenre(g, {
-          fantasy: ['古びた革表紙の観測手帳', '師匠から譲り受けた懐中時計', '薬草が詰まった腰ポーチ', '折りたたみ式の真鍮望遠鏡'],
-          modern: ['首にかけているフィルムカメラ', '年季の入った万年筆と手帳', 'ノイズキャンセリングヘッドホン', '少し欠けたお守りキーホルダー'],
-          scifi: ['カスタマイズされた小型ホロ端末', '暗号化済みデータストレージ', '携帯型メンテナンスキット', 'レトロな紙のメモ帳']
-        })
-      },
-      {
-        id: 'visual_trait',
-        label: '外見上の特徴',
-        type: 'text',
-        placeholder: '例：姿勢が非常に良く立ち姿が美しい',
+        placeholder: '例：左目の下に泣きぼくろ / 姿勢が非常に良い',
         generate: () => pick([
-          '指先にいつも絆創膏を貼っている',
+          '左目の下に泣きぼくろがある',
+          '頬にうっすらと小さなそばかす',
+          'うなじに三日月型の小さなアザ',
           '姿勢が非常に良く立ち姿が美しい',
-          '少し猫背でポケットに手を突っ込みがち',
-          '考え事をするとき前髪をいじる癖がある',
+          '指が非常に長く節がすっきりしている',
           '歩くときの足音がほとんどしない',
-          '常に涼しい顔をしていて表情が崩れにくい'
+          '鎖骨のラインがくっきりしている'
+        ])
+      },
+      {
+        id: 'scars',
+        label: '傷跡',
+        type: 'text',
+        placeholder: '例：右頬に細い古傷 / なし',
+        generate: () => pick([
+          'なし',
+          '右頬にうっすらとした細い古傷',
+          '左手の甲に刃物のかすり傷跡',
+          '右肩甲骨のあたりに古い火傷の痕',
+          '指先に細かい作業傷やタコが多い',
+          '左眉尻に小さな切り傷の跡'
+        ])
+      },
+      {
+        id: 'tattoo',
+        label: 'タトゥー',
+        type: 'text',
+        placeholder: '例：左手首内側に小さな星図 / なし',
+        generate: () => pick([
+          'なし',
+          'なし',
+          '左手首の内側に小さな幾何学模様',
+          'うなじに控えめな英字（または古語）の刻印',
+          '右鎖骨の下に羽根モチーフのワンポイント',
+          '左肩に所属組織（または過去）を示す紋章',
+          '足首に細いライン状のタトゥー'
+        ])
+      },
+      {
+        id: 'scent',
+        label: '匂い',
+        type: 'text',
+        placeholder: '例：石鹸と白檀の香り / コーヒーと古紙',
+        generate: () => pick([
+          '清潔な石鹸とほんのり甘い柔軟剤の香り',
+          '深煎りコーヒーと古い紙の匂い',
+          '雨上がりの森とシダーウッドの香り',
+          '爽やかな柑橘系（ベルガモット）のコロン',
+          'わずかな金属・機械油とオゾンの匂い',
+          '落ち着いた白檀（サンダルウッド）とハーブの香り',
+          'ほぼ無臭（気配を消すため香料を避けている）'
         ])
       },
       {
@@ -365,8 +737,146 @@ export const CHARACTER_CATEGORIES = [
     ]
   },
   {
+    id: 'outfit',
+    title: '4. 衣装デザイン',
+    fields: [
+      {
+        id: 'innerwear',
+        label: 'インナー',
+        type: 'text',
+        placeholder: '例：黒のハイネックリブニット',
+        generate: (g) => byGenre(g, {
+          fantasy: ['生成りのリネンシャツ', '動きやすい黒のフィットチュニック', 'レース襟付きの白ブラウス', '吸汗性の高い薄手アンダーシャツ'],
+          modern: ['黒のタートルネックリブニット', 'シンプルな白のクルーネックTシャツ', 'グレーのサーマルカットソー', 'ストライプのオックスフォードシャツ'],
+          scifi: ['高機能コンプレッションスーツ（黒）', '温度調節機能付きシームレスインナー', '発光ライン入りハイネックボディスーツ', '軽量メッシュのタクティカルインナー']
+        })
+      },
+      {
+        id: 'tops',
+        label: 'トップス',
+        type: 'text',
+        placeholder: '例：オーバーサイズの白シャツ / 革ベスト',
+        generate: (g) => byGenre(g, {
+          fantasy: ['金刺繍入りの紺色ベスト', '使い込まれたブラウンの革ベスト', '袖口が広がった魔導士風チュニック', '胸当て付きの軽装ジャケット'],
+          modern: ['少し着崩した白のボタンダウンシャツ', 'オーバーサイズのチャコールパーカー', 'レトロなチェック柄カーディガン', 'ミニマルな黒のプルオーバーニット'],
+          scifi: ['多ポケット仕様のテックプルオーバー', '非対称ジップのサイバーシャツ', '耐衝撃パッド入りショートジャケット', '白ベースのラボ用ハーフジップトップス']
+        })
+      },
+      {
+        id: 'outerwear',
+        label: 'アウター',
+        type: 'text',
+        placeholder: '例：機能的な黒のロングコート',
+        generate: (g) => byGenre(g, {
+          fantasy: ['フード付きの深緑ロングマント', '旅慣れた革のハーフコート', '白と金で仕立てた礼服風ケープ', '肩掛けの短マント'],
+          modern: ['オーバーサイズのベージュトレンチコート', '黒のロングチェスターコート', '機能性重視のミリタリージャケット', 'デニムジャケット（またはアウターなし）'],
+          scifi: ['発光パイピング入りのロングテックコート', '耐環境仕様のクロップドブルゾン', '光学迷彩対応の軽量シェルパーカー', 'ホログラムタグ付きラボコート']
+        })
+      },
+      {
+        id: 'bottoms',
+        label: 'ボトムス',
+        type: 'text',
+        placeholder: '例：黒のスリムカーゴパンツ / プリーツスカート',
+        generate: (g) => byGenre(g, {
+          fantasy: ['動きやすい乗馬用スリムパンツ', 'スリット入りのロングスカート', '革当て付きの旅人用トラウザー', 'プリーツ入りキュロットスカート'],
+          modern: ['黒のワイドスラックス', '色落ちしたスリムデニム', '機能的なポケット付きカーゴパンツ', 'ミモレ丈のプリーツスカート', 'チノパンツ'],
+          scifi: ['ジョガータイプのテックカーゴパンツ', '耐摩耗素材のスキニーパンツ', 'サイドライン入りのワイドパンツ', 'タクティカルラップスカート＋ショートパンツ']
+        })
+      },
+      {
+        id: 'legwear',
+        label: 'レッグウェア',
+        type: 'text',
+        placeholder: '例：黒のハイソックス / 60デニールタイツ',
+        generate: () => pick([
+          '黒の厚手リブソックス',
+          '透け感のある黒タイツ（40デニール）',
+          'ニーハイソックス（ダークネイビー）',
+          'コンプレッション仕様のスポーツタイツ',
+          'アンクル丈のシンプルな白ソックス',
+          'ガーター風ストラップ付きロングソックス',
+          'なし（素足が見える丈）'
+        ])
+      },
+      {
+        id: 'shoes',
+        label: '靴',
+        type: 'text',
+        placeholder: '例：編み上げの黒レザーブーツ',
+        generate: (g) => byGenre(g, {
+          fantasy: ['膝下までの編み上げ革ブーツ', '軽快なスエードのショートブーツ', '金具付きの頑丈な旅用ブーツ', 'ヒール低めの革短靴'],
+          modern: ['履き慣れた黒のサイドゴアブーツ', 'ボリュームソールのモノトーンスニーカー', 'クラシックなローファー', 'レースアップのレザー短靴'],
+          scifi: ['磁気吸着ソール対応のタクティカルブーツ', '超軽量ニットスニーカー（発光ソール）', '強化フレーム入りのハイカットブーツ', '静音ソール仕様のスリッポンシューズ']
+        })
+      },
+      {
+        id: 'nails',
+        label: 'ネイル',
+        type: 'text',
+        placeholder: '例：短く清潔に整えた自爪 / マットブラック',
+        generate: () => pick([
+          '短く清潔に整えた自爪（クリアのみ）',
+          'マットブラックの単色ネイル',
+          '肌馴染みの良いピンクベージュのワンカラー',
+          '深みのあるボルドーのショートネイル',
+          '爪先に細いシルバーラインを入れたフレンチ',
+          '実用性重視で深爪気味に短くカット'
+        ])
+      },
+      {
+        id: 'hat',
+        label: '帽子',
+        type: 'text',
+        placeholder: '例：なし / ベレー帽 / キャスケット',
+        generate: () => pick([
+          'なし',
+          'なし',
+          '黒のウールベレー帽',
+          'つばの広いフェルトハット',
+          '深めにかぶるシンプルなキャップ',
+          'レトロなキャスケット',
+          'フードをそのまま帽子代わりに使うことが多い'
+        ])
+      },
+      {
+        id: 'accessories',
+        label: '装飾品',
+        type: 'text',
+        placeholder: '例：片耳だけの銀の羽根ピアス / 丸眼鏡',
+        generate: (g) => byGenre(g, {
+          fantasy: ['ひび割れた青い魔石のペンダント', '片耳だけの銀の羽根ピアス', '古い紋章入りの指輪', '革紐のチョーカー', '真鍮のブローチ'],
+          modern: ['細フレームの丸眼鏡', '銀のリングネックレス', '左耳に並んだ3つのピアス', '年季の入ったレザーブレスレット', 'シンプルなアナログ腕時計'],
+          scifi: ['旧世代型の光学バイザー', '認識票（ドッグタグ）型メモリチップ', '義手と同色のスマートウォッチ', '発光コード入りのチョーカー']
+        })
+      },
+      {
+        id: 'belt',
+        label: 'ベルト',
+        type: 'text',
+        placeholder: '例：ポーチ付きの太め革ベルト',
+        generate: (g) => byGenre(g, {
+          fantasy: ['小瓶やポーチを下げた二重革ベルト', '真鍮バックルの太めレザーベルト', '剣吊り兼用のクロスベルト', '腰に巻いた装飾サッシュベルト'],
+          modern: ['シンプルな黒のレザーベルト（銀バックル）', 'ガチャベルト（長めに垂らすスタイル）', '細身のブラウン革ベルト', 'なし（ウエストゴム・ベルトループ不使用）'],
+          scifi: ['コブラバックル式のタクティカルベルト', '磁気アタッチメント付きユーティリティベルト', '発光ライン入りのテックウェビングベルト']
+        })
+      },
+      {
+        id: 'belongings',
+        label: '愛用している持ち物',
+        type: 'text',
+        placeholder: '例：止まったままの懐中時計',
+        generate: (g) => byGenre(g, {
+          fantasy: ['古びた革表紙の観測手帳', '師匠から譲り受けた懐中時計', '薬草が詰まった腰ポーチ', '折りたたみ式の真鍮望遠鏡'],
+          modern: ['首にかけているフィルムカメラ', '年季の入った万年筆と手帳', 'ノイズキャンセリングヘッドホン', '少し欠けたお守りキーホルダー'],
+          scifi: ['カスタマイズされた小型ホロ端末', '暗号化済みデータストレージ', '携帯型メンテナンスキット', 'レトロな紙のメモ帳']
+        })
+      }
+    ]
+  },
+  {
     id: 'personality',
-    title: '3. 性格',
+    title: '5. 性格',
     fields: [
       {
         id: 'strength',
@@ -558,7 +1068,7 @@ export const CHARACTER_CATEGORIES = [
   },
   {
     id: 'abilities',
-    title: '4. 能力と職業',
+    title: '6. 能力と職業',
     fields: [
       {
         id: 'occupation',
