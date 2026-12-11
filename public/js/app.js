@@ -1,6 +1,6 @@
 import { CHARACTER_CATEGORIES, GENRE_OPTIONS, createBodyContext } from './data.js';
 
-const STORAGE_KEY = 'dads_character_sheet_mock_v3';
+const STORAGE_KEY = 'dads_character_sheet_mock_v4';
 
 // Flat lookup of all fields
 const ALL_FIELDS = CHARACTER_CATEGORIES.flatMap((cat) =>
