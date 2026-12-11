@@ -87,14 +87,14 @@ function escapeHtml(str) {
 function buildCopyText() {
   const format = state.copyFormat;
   const genreLabel = GENRE_OPTIONS.find((g) => g.value === state.genre)?.label || '';
-  const charName = (state.values.name || '').trim() || '（名前未設定）';
+  const charName = (state.values.name || '').trim() || '名前未設定';
 
   if (format === 'markdown') {
     const lines = [`# キャラクターシート：${charName}`, `> ジャンル設定：${genreLabel}`, ''];
     for (const cat of CHARACTER_CATEGORIES) {
       lines.push(`## ${cat.title}`);
       for (const field of cat.fields) {
-        const val = (state.values[field.id] || '').trim() || '（未入力）';
+        const val = (state.values[field.id] || '').trim() || '未入力';
         lines.push(`- **${field.label}**：${val.replace(/\n/g, ' ')}`);
       }
       lines.push('');
@@ -125,7 +125,7 @@ function buildCopyText() {
   for (const cat of CHARACTER_CATEGORIES) {
     lines.push(`【${cat.title}】`);
     for (const field of cat.fields) {
-      const val = (state.values[field.id] || '').trim() || '（未入力）';
+      const val = (state.values[field.id] || '').trim() || '未入力';
       lines.push(`・${field.label}：${val}`);
     }
     lines.push('');
@@ -191,7 +191,7 @@ function updateFieldUI(fieldId, pulse = false) {
 
   wrapper.classList.toggle('app-field--locked', isLocked);
   lockBtn.setAttribute('aria-pressed', String(isLocked));
-  lockBtn.textContent = isLocked ? '固定中（除外）' : '固定する';
+  lockBtn.textContent = isLocked ? '固定中' : '固定する';
 
   if (isLocked) {
     statusChip.textContent = '事前入力・固定';
@@ -202,7 +202,7 @@ function updateFieldUI(fieldId, pulse = false) {
     statusChip.setAttribute('data-style', 'outlined');
     statusChip.setAttribute('data-color', 'green');
   } else {
-    statusChip.textContent = '未入力（抽選対象）';
+    statusChip.textContent = '未入力';
     statusChip.setAttribute('data-style', 'outlined');
     statusChip.setAttribute('data-color', 'gray');
   }
@@ -240,7 +240,7 @@ function generateAllUnlocked() {
   } else {
     showToast(
       'ランダム生成しました',
-      `${updated}項目を生成しました（事前入力・固定済みの${skipped}項目は除外しました）。`,
+      `${updated}項目を生成しました。固定済みの${skipped}項目は除外しました。`,
       'success'
     );
   }
@@ -275,7 +275,7 @@ function generateCategoryUnlocked(categoryId) {
   } else {
     showToast(
       `${cat.title}を生成しました`,
-      `${updated}項目を生成（${skipped}項目を除外）しました。`,
+      `${updated}項目を生成し、固定済みの${skipped}項目を除外しました。`,
       'success'
     );
   }
@@ -285,13 +285,8 @@ function rerollSingleField(fieldId) {
   const field = ALL_FIELDS.find((f) => f.id === fieldId);
   if (!field) return;
 
-  const bodyCtx = createBodyContext({
-    height: fieldId === 'height' ? '' : (state.values.height || ''),
-    weight: fieldId === 'weight' ? '' : (state.values.weight || '')
-  });
-
   state.locked[fieldId] = false;
-  state.values[fieldId] = field.generate(state.genre, bodyCtx);
+  state.values[fieldId] = field.generate(state.genre, null);
   updateFieldUI(fieldId, true);
   saveState();
   updateStatsAndPreview();
@@ -374,7 +369,7 @@ function renderCategories() {
             <div class="app-field__top">
               <div class="app-field__label-wrap">
                 <label class="app-field__label" for="${inputId}">${escapeHtml(field.label)}</label>
-                <span id="status-chip-${field.id}" class="dads-chip-label" data-style="outlined" data-color="gray">未入力（抽選対象）</span>
+                <span id="status-chip-${field.id}" class="dads-chip-label" data-style="outlined" data-color="gray">未入力</span>
               </div>
               <div class="app-field__actions">
                 <button type="button" id="lock-btn-${field.id}" class="app-mini-btn" data-action="lock" data-field-id="${field.id}" aria-pressed="false">

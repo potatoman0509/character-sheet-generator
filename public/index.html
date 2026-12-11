@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>キャラクターシート・ランダムジェネレーター（モック）</title>
+    <title>キャラクターシート・ランダムジェネレーター</title>
     <meta
       name="description"
       content="全104項目のキャラクターシートをワンクリックでランダム生成。事前入力・固定した項目はランダム生成から自動除外され、ワンタップでコピーできます。"
@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <!-- デジタル庁デザインシステム（DADS）公式CSS -->
+    <!-- デジタル庁デザインシステム公式CSS -->
     <link rel="stylesheet" href="./css/dads/global.css" />
     <link rel="stylesheet" href="./css/dads/button.css" />
     <link rel="stylesheet" href="./css/dads/input-text.css" />
@@ -39,7 +39,7 @@
     <header class="app-header">
       <div class="app-header__inner">
         <div class="app-header__brand">
-          <p class="app-header__eyebrow">TRPG・創作・設定作成支援ツール（モック）</p>
+          <p class="app-header__eyebrow">TRPG・創作・設定作成支援ツール</p>
           <h1 class="app-header__title">キャラクターシート・ランダムジェネレーター</h1>
         </div>
         <div class="app-header__meta">
@@ -97,7 +97,7 @@
     </div>
 
     <main id="main-content" class="app-main">
-      <!-- 使い方ガイド（DADS Notification Banner） -->
+      <!-- 使い方ガイド -->
       <section class="app-guide" aria-label="使い方">
         <div class="dads-notification-banner" data-style="color-chip" data-type="info-1">
           <div class="dads-notification-banner__heading">
@@ -113,11 +113,11 @@
                 fill="currentcolor"
               />
             </svg>
-            <span class="dads-notification-banner__heading-text">使い方（事前入力した項目は自動で固定されます）</span>
+            <span class="dads-notification-banner__heading-text">使い方</span>
           </div>
           <div class="dads-notification-banner__body">
             <ol class="app-guide__list">
-              <li>こだわりたい項目（名前・性別・職業など）があれば先に入力します。入力した項目は自動的に<strong>「事前入力・固定」</strong>状態になります。</li>
+              <li>こだわりたい項目があれば先に入力します。入力した項目は自動的に<strong>「事前入力・固定」</strong>状態になります。</li>
               <li><strong>「未固定の項目をランダム生成」</strong>を押すと、事前入力・固定した項目を除外して残りの項目を一括生成します。</li>
               <li>気に入った生成結果は<strong>「固定する」</strong>でロックでき、完成後は<strong>「ワンタップでコピー」</strong>でそのまま貼り付けできます。</li>
             </ol>
@@ -136,7 +136,7 @@
           <span id="stat-filled" class="app-stat-card__value">0 / 104</span>
         </div>
         <div class="app-stat-card">
-          <span class="app-stat-card__label">事前入力・固定（除外）</span>
+          <span class="app-stat-card__label">事前入力・固定</span>
           <span id="stat-locked" class="app-stat-card__value app-stat-card__value--locked">0項目</span>
         </div>
         <div class="app-stat-card">
@@ -158,7 +158,7 @@
         </div>
       </nav>
 
-      <!-- 40項目のカテゴリ別フォーム -->
+      <!-- カテゴリ別フォーム -->
       <div id="categories-root" class="app-categories"></div>
 
       <!-- コピー用出力プレビュー -->
@@ -175,7 +175,7 @@
                   <select id="copy-format-select" class="dads-select__select" data-size="sm">
                     <option value="plain">プレーンテキスト形式</option>
                     <option value="markdown">Markdown形式</option>
-                    <option value="compact">コンパクト形式（SNS・チャット向け）</option>
+                    <option value="compact">コンパクト形式</option>
                   </select>
                   <svg
                     class="dads-select__chevron"
@@ -231,9 +231,7 @@
     <div id="toast-region" class="app-toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <footer class="app-footer">
-      <p style="margin:0;">
-        キャラクターシート・ランダムジェネレーター（モック） — デジタル庁デザインシステム（DADS）準拠UI
-      </p>
+      <p style="margin:0;">キャラクターシート・ランダムジェネレーター</p>
     </footer>
 
     <script type="module" src="./js/app.js"></script>
